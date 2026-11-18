@@ -12,17 +12,14 @@ class TabViewModel: ObservableObject {
 
     private let webBrowser: WebEngineContract
     private let manager: TabManagerAPI
-    private let searchSuggestionComposer: SearchSuggestionComposer
+    private let windowViewModel: WindowViewModel
 
     var didTapNewTab: (() -> Void)?
 
-    init(webBrowser: WebEngineContract,
-         manager: TabManagerAPI,
-         searchSuggestionComposer: SearchSuggestionComposer)
-    {
+    init(webBrowser: WebEngineContract, manager: TabManagerAPI, windowViewModel: WindowViewModel) {
         self.webBrowser = webBrowser
         self.manager = manager
-        self.searchSuggestionComposer = searchSuggestionComposer
+        self.windowViewModel = windowViewModel
     }
 
     @Published var isBackButtonDisabled: Bool = true
@@ -97,7 +94,7 @@ class TabViewModel: ObservableObject {
     var didChangeFocus: ((Bool) -> Void)?
 
     func didStartTyping(oldText: String, newText: String) {
-        searchSuggestionComposer.viewModel.delegate?.didStartTyping(newText)
+        windowViewModel.searchSuggestionComposer.viewModel.delegate?.didStartTyping(newText)
         if let viewData = manager.didStartTyping(oldText: oldText, newText: newText) {
             mapViewData(viewData)
         }

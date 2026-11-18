@@ -14,44 +14,28 @@ final class TabComposer {
     let tabViewModel: TabViewModel
     let view: TabContentView
 
-    let historyStore: HistorySwiftDataStore
-    let historyComposer: HistoryComposer
-    let bookmarkComposer: BookmarkComposer
-    let searchSuggestionComposer: SearchSuggestionComposer
-    let safelistStore: SafelistStore
-
     weak var userActionDelegate: TabUserActionDelegate?
 
     init(
         tabID: UUID? = nil,
         userActionDelegate: TabUserActionDelegate?,
         webKitWrapper: WebKitEngineWrapper,
-        historyStore: HistorySwiftDataStore,
-        historyComposer: HistoryComposer,
-        bookmarkComposer: BookmarkComposer,
-        searchSuggestionComposer: SearchSuggestionComposer,
-        safelistStore: SafelistStore
+        windowViewModel: WindowViewModel
     ) {
         self.id = tabID ?? UUID()
         self.userActionDelegate = userActionDelegate
         self.webKitWrapper = webKitWrapper
 
-        self.historyStore = historyStore
-        self.historyComposer = historyComposer
-        self.bookmarkComposer = bookmarkComposer
-        self.searchSuggestionComposer = searchSuggestionComposer
-        self.safelistStore = safelistStore
-
         let tabManager = TabManager<WebKitEngineWrapper, SafelistStore, HistorySwiftDataStore>(
             webView: webKitWrapper,
-            safelistStore: safelistStore,
-            historyStore: historyStore
+            safelistStore: windowViewModel.safelistStore,
+            historyStore: windowViewModel.historyStore
         )
 
         tabViewModel = TabViewModel(
             webBrowser: webKitWrapper,
             manager: tabManager,
-            searchSuggestionComposer: searchSuggestionComposer
+            windowViewModel: windowViewModel
         )
 
         let tabAdapter = TabAdapter(
@@ -70,7 +54,7 @@ final class TabComposer {
 
         view = TabContentView(
             tabViewModel: tabViewModel,
-            bookmarkViewModel: bookmarkComposer.viewModel,
+            bookmarkViewModel: windowViewModel.bookmarkComposer.viewModel,
             webView: WebView(content: webKitWrapper.webView)
         )
 
