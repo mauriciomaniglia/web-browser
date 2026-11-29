@@ -107,7 +107,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         }
     }
 
-    func didSelectTab(at index: Int) {
+    func selectTab(at index: Int) {
         selectedTab = tabs[index]
         saveLastSelectedTab(selectedTab.id.uuidString)
 

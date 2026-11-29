@@ -51,7 +51,7 @@ struct TabCardView: View {
 
     var body: some View {
         Button {
-            tabBarManager.didSelectTab(at: index)
+            tabBarManager.selectTab(at: index)
             isPresented = false
         } label: {
             VStack {

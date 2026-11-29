@@ -15,7 +15,7 @@ struct TabsCollectionView: View {
                                 viewModel: tabBarManager.tabs[index].tabViewModel,
                                 layout: layout,
                                 isSelected: tabBarManager.tabs[index].id == tabBarManager.selectedTab.id,
-                                onSelect: { tabBarManager.didSelectTab(at: index) },
+                                onSelect: { tabBarManager.selectTab(at: index) },
                                 onClose: { tabBarManager.closeTab(at: index) }
                             )
                         }
