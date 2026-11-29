@@ -126,7 +126,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
 
         saveLastSelectedTab(selectedTab.id.uuidString)
         tabs.remove(at: index)
-        persistTabOrder()
+        saveTabListOrder()
 
         Task {
             await tabBarStore.deleteTabSession(tabID: tabID)
@@ -138,7 +138,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         createNewTab()
     }
 
-    private func persistTabOrder() {
+    private func saveTabListOrder() {
         let idStrings = tabs.map { $0.id.uuidString }
         UserDefaults.standard.set(idStrings, forKey: "ordered_tab_ids")
     }
@@ -160,7 +160,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
 extension TabBarManager: TabUserActionDelegate {
     func didLoadPage(tabID: UUID) {
         saveTabSessionData(tabID: tabID)
-        persistTabOrder()
+        saveTabListOrder()
     }
 
     func didTapNewTab() {
