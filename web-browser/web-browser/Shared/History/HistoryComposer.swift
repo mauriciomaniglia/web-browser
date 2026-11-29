@@ -3,18 +3,13 @@ import Services
 import StorageServices
 
 @MainActor
-protocol HistoryUserActionDelegate {
-    func didSelectPage(_ pageURL: URL)
-}
-
-@MainActor
 class HistoryComposer {
     let store: HistorySwiftDataStore
     let viewModel: HistoryViewModel
     let manager: HistoryManager<HistorySwiftDataStore>
     let adapter: HistoryAdapter
 
-    var userActionDelegate: HistoryUserActionDelegate?
+    var userActionDelegate: PageSelection?
 
     init(store: HistorySwiftDataStore) {
         self.viewModel = HistoryViewModel()

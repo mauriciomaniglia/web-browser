@@ -3,17 +3,12 @@ import Services
 import StorageServices
 
 @MainActor
-protocol BookmarkUserActionDelegate {
-    func didSelectPageFromBookmark(_ pageURL: URL)
-}
-
-@MainActor
 class BookmarkComposer {
     let store: BookmarkStoreAPI
     let viewModel: BookmarkViewModel
     let manager: BookmarkManager<BookmarkSwiftDataStore>
 
-    var userActionDelegate: BookmarkUserActionDelegate?
+    var userActionDelegate: PageSelection?
 
     init(bookmarkStore: BookmarkSwiftDataStore) {
         self.store = bookmarkStore

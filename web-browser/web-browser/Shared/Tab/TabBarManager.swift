@@ -3,6 +3,11 @@ import WebKit
 import Combine
 import Services
 
+@MainActor
+protocol PageSelection {
+    func didSelectPage(_ pageURL: URL)
+}
+
 protocol TabBarStore: Sendable {
     func getTabSessions() async -> [String: Data]?
     func saveTabSession(tabID: UUID, sessionData: Data) async
@@ -168,20 +173,8 @@ extension TabBarManager: TabUserActionDelegate {
     }
 }
 
-extension TabBarManager: HistoryUserActionDelegate {
+extension TabBarManager: PageSelection {
     func didSelectPage(_ pageURL: URL) {
-        selectedTab.webKitWrapper.load(pageURL)
-    }
-}
-
-extension TabBarManager: SearchSuggestionUserActionDelegate {
-    func didSelectPageFromSearchSuggestion(_ pageURL: URL) {
-        selectedTab.webKitWrapper.load(pageURL)
-    }
-}
-
-extension TabBarManager: BookmarkUserActionDelegate {
-    func didSelectPageFromBookmark(_ pageURL: URL) {
         selectedTab.webKitWrapper.load(pageURL)
     }
 }

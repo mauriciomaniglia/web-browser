@@ -3,18 +3,13 @@ import Services
 import StorageServices
 
 @MainActor
-protocol SearchSuggestionUserActionDelegate {
-    func didSelectPageFromSearchSuggestion(_ pageURL: URL)
-}
-
-@MainActor
 class SearchSuggestionComposer {
     typealias SearchSuggestionManagerType = SearchSuggestionManager<SearchSuggestionService, BookmarkSwiftDataStore, HistorySwiftDataStore>
 
     let viewModel: SearchSuggestionViewModel
     let manager: SearchSuggestionManagerType
 
-    var userActionDelegate: SearchSuggestionUserActionDelegate?
+    var userActionDelegate: PageSelection?
 
     init(historyStore: HistorySwiftDataStore, bookmarkStore: BookmarkSwiftDataStore) {
         self.viewModel = SearchSuggestionViewModel()
@@ -39,6 +34,6 @@ extension SearchSuggestionComposer: SearchSuggestionViewModelDelegate {
     }
 
     func didSelectPage(_ pageURL: URL) {
-        userActionDelegate?.didSelectPageFromSearchSuggestion(pageURL)
+        userActionDelegate?.didSelectPage(pageURL)
     }
 }

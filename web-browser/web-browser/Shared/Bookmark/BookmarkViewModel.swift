@@ -13,7 +13,7 @@ class BookmarkViewModel: ObservableObject {
     }
 
     var selectedBookmark: BookmarkViewData?
-    var userActionDelegate: BookmarkUserActionDelegate?
+    var userActionDelegate: PageSelection?
 
     let store: BookmarkStoreAPI
     let manager: BookmarkManagerAPI
@@ -47,7 +47,7 @@ class BookmarkViewModel: ObservableObject {
     }
 
     func didSelectPage(_ pageURL: URL) {
-        userActionDelegate?.didSelectPageFromBookmark(pageURL)
+        userActionDelegate?.didSelectPage(pageURL)
     }
 
     func deleteBookmarks(at offsets: IndexSet) {
