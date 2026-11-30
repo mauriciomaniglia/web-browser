@@ -3,6 +3,7 @@ import Foundation
 actor TabSessionStore: TabBarStore {
     let fileManager = FileManager.default
     let tabPrefix = "tab-"
+    let tabListIDsFileName = "tab-list-ids.json"
 
     func saveTabSession(tabID: UUID, sessionData: Data) async {
         guard let directory = tabDirectory() else { return }
@@ -36,6 +37,27 @@ actor TabSessionStore: TabBarStore {
         }
 
         return tabSessions
+    }
+
+    func getTabListIDs() async -> [String] {
+        guard let directory = tabDirectory() else { return [] }
+        let path = directory.appendingPathComponent(tabListIDsFileName)
+
+        guard let data = try? Data(contentsOf: path),
+              let list = try? JSONDecoder().decode([String].self, from: data) else {
+            return []
+        }
+
+        return list
+    }
+
+    func saveTabListIDs(_ list: [String]) async {
+        guard let directory = tabDirectory() else { return }
+        let path = directory.appendingPathComponent(tabListIDsFileName)
+
+        guard let data = try? JSONEncoder().encode(list) else { return }
+
+        try? data.write(to: path, options: .atomicWrite)
     }
 
     private func tabDirectory() -> URL? {

@@ -12,6 +12,9 @@ protocol TabBarStore: Sendable {
     func getTabSessions() async -> [String: Data]?
     func saveTabSession(tabID: UUID, sessionData: Data) async
     func deleteTabSession(tabID: UUID) async
+
+    func getTabListIDs() async -> [String]
+    func saveTabListIDs(_ list: [String]) async
 }
 
 @MainActor
@@ -43,11 +46,11 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
 
     func start() {
         Task {
-            let orderedIDs = UserDefaults.standard.stringArray(forKey: "ordered_tab_ids") ?? []
-            if orderedIDs.isEmpty {
+            let tabListIDs = await tabBarStore.getTabListIDs()
+            if tabListIDs.isEmpty {
                 createNewTab()
             } else {
-                fetchTabs(orderedIDs: orderedIDs)
+                fetchTabs(orderedIDs: tabListIDs)
             }
         }
     }
@@ -144,8 +147,11 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
     }
 
     private func saveTabListOrder() {
-        let idStrings = tabs.map { $0.id.uuidString }
-        UserDefaults.standard.set(idStrings, forKey: "ordered_tab_ids")
+        let tabListIDs = tabs.map { $0.id.uuidString }
+
+        Task {
+            await tabBarStore.saveTabListIDs(tabListIDs)
+        }
     }
 
     private func restoreLastSelectedTab() {
