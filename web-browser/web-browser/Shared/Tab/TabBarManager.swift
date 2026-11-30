@@ -76,7 +76,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
                 tabs.append(composer)
             }
 
-            restoreLastSelectedTab()
+            selectLastOpenedTab()
         }
     }
 
@@ -154,12 +154,11 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         }
     }
 
-    private func restoreLastSelectedTab() {
+    private func selectLastOpenedTab() {
         if let lastIDString = UserDefaults.standard.string(forKey: lastSelectedTabIDKey),
            let lastID = UUID(uuidString: lastIDString),
            let foundTab = tabs.first(where: { $0.id == lastID }) {
             selectedTab = foundTab
-            print(lastIDString)
         }
     }
 
