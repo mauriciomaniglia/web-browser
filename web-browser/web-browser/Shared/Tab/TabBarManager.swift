@@ -21,15 +21,15 @@ protocol TabBarStore: Sendable {
 }
 
 @MainActor
-final class TabBarManager<T: TabBarStore>: ObservableObject {
+final class TabBarManager: ObservableObject {
     @Published private(set) var tabs: [TabComposer] = []
     @Published private(set) var selectedTab: TabComposer
 
     let windowViewModel: WindowViewModel
 
-    let store: T
+    let store: TabBarStore
 
-    init(windowViewModel: WindowViewModel, store: T) {
+    init(windowViewModel: WindowViewModel, store: TabBarStore) {
         self.windowViewModel = windowViewModel
         self.store = store
 

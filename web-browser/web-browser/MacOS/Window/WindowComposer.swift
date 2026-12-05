@@ -15,7 +15,7 @@ final class WindowComposer {
     let searchSuggestionComposer: SearchSuggestionComposer
 
     let tabSessionStore: TabSessionStore
-    let tabBarManager: TabBarManager<TabSessionStore>
+    let tabBarManager: TabBarManager
     let windowViewModel: WindowViewModel
 
     init() {

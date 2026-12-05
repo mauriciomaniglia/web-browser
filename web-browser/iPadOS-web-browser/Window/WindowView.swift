@@ -2,7 +2,7 @@ import SwiftUI
 
 struct WindowView: View {
     let tabsCollectionView: TabsCollectionView
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
     @State private var isShowingTabManager = false
 
     var body: some View {

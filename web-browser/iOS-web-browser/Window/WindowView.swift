@@ -4,7 +4,7 @@ struct WindowView: View {
     @ObservedObject var historyViewModel: HistoryViewModel
     @ObservedObject var bookmarkViewModel: BookmarkViewModel
     @ObservedObject var searchSuggestionViewModel: SearchSuggestionViewModel
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
 
     var body: some View {
         WindowContent(
@@ -24,7 +24,7 @@ struct WindowContent: View {
     @ObservedObject var historyViewModel: HistoryViewModel
     @ObservedObject var bookmarkViewModel: BookmarkViewModel
     @ObservedObject var searchSuggestionViewModel: SearchSuggestionViewModel
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
 
     @State var isShowingSheet = false
     @State private var isShowingTabManager = false

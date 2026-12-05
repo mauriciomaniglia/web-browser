@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TabCollectionView: View {
-    var tabBarManager: TabBarManager<TabSessionStore>
+    var tabBarManager: TabBarManager
     @Binding var isPresented: Bool
 
     let columns = [
@@ -33,7 +33,7 @@ struct TabCollectionView: View {
 }
 
 struct TabCardView: View {
-    @EnvironmentObject var tabBarManager: TabBarManager<TabSessionStore>
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Binding var isPresented: Bool
     @ObservedObject var tab: TabComposer
 
@@ -113,7 +113,7 @@ struct TabCardView: View {
 }
 
 struct ToolbarView: View {
-    @EnvironmentObject var tabBarManager: TabBarManager<TabSessionStore>
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Binding var isPresented: Bool
     @State var isConfirmationCloseAllTabs = false
 

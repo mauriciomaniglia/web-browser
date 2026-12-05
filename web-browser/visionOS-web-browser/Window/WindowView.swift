@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WindowView: View {
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
     @ObservedObject var searchSuggestionViewModel: SearchSuggestionViewModel
 
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
@@ -57,7 +57,7 @@ struct WindowView: View {
 }
 
 struct MainToolbar: View {
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
     @ObservedObject var tabViewModel: TabViewModel
     @Binding var columnVisibility: NavigationSplitViewVisibility
 

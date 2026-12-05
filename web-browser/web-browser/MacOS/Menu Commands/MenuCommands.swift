@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MenuCommands: Commands {
-    let tabBarManager: TabBarManager<TabSessionStore>
+    let tabBarManager: TabBarManager
 
     var body: some Commands {
         CommandGroup(after: .newItem) {

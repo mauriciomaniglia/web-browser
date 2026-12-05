@@ -3,7 +3,7 @@ import SwiftUI
 struct WindowView: View {
     let tabsCollectionBarView: TabsCollectionBarView
 
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
     @ObservedObject var bookmarkViewModel: BookmarkViewModel
     @ObservedObject var historyViewModel: HistoryViewModel  
     @ObservedObject var menuViewModel = MenuViewModel()

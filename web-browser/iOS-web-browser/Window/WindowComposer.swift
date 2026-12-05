@@ -15,7 +15,7 @@ final class WindowComposer {
     let searchSuggestionComposer: SearchSuggestionComposer
 
     let tabSessionStore: TabSessionStore
-    let tabBarManager: TabBarManager<TabSessionStore>
+    let tabBarManager: TabBarManager
     let windowViewModel: WindowViewModel
 
     init() {
@@ -43,7 +43,7 @@ final class WindowComposer {
         )
 
         self.tabSessionStore = TabSessionStore()
-        self.tabBarManager = TabBarManager(windowViewModel: windowViewModel, tabBarStore: tabSessionStore)
+        self.tabBarManager = TabBarManager(windowViewModel: windowViewModel, store: tabSessionStore)
     }
 
     func createNewWindow() -> WindowView {

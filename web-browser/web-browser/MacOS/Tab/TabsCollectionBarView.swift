@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TabsCollectionBarView: View {
-    @ObservedObject var tabBarManager: TabBarManager<TabSessionStore>
+    @ObservedObject var tabBarManager: TabBarManager
 
     let tabsCollectionView: TabsCollectionView
 
