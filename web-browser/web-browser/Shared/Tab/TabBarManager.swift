@@ -15,6 +15,9 @@ protocol TabBarStore: Sendable {
 
     func getTabListIDs() async -> [String]
     func saveTabListIDs(_ list: [String]) async
+
+    func getSelectedTabID() async -> String?
+    func saveSelectedTabID(_ tabID: String?) async
 }
 
 @MainActor
@@ -25,8 +28,6 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
     let windowViewModel: WindowViewModel
 
     let tabBarStore: T
-
-    private let lastSelectedTabIDKey = "last_selected_tab_id"
 
     init(windowViewModel: WindowViewModel, tabBarStore: T) {
         self.windowViewModel = windowViewModel
@@ -155,15 +156,19 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
     }
 
     private func selectLastOpenedTab() {
-        if let lastIDString = UserDefaults.standard.string(forKey: lastSelectedTabIDKey),
-           let lastID = UUID(uuidString: lastIDString),
-           let foundTab = tabs.first(where: { $0.id == lastID }) {
-            selectedTab = foundTab
+        Task {
+            if let lastIDString = await tabBarStore.getSelectedTabID(),
+               let lastID = UUID(uuidString: lastIDString),
+               let foundTab = tabs.first(where: { $0.id == lastID }) {
+                selectedTab = foundTab
+            }
         }
     }
 
     private func saveLastSelectedTab(_ id: String) {
-        UserDefaults.standard.set(id, forKey: lastSelectedTabIDKey)
+        Task {
+            await tabBarStore.saveSelectedTabID(id)
+        }
     }
 }
 

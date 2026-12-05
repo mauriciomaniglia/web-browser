@@ -4,6 +4,7 @@ actor TabSessionStore: TabBarStore {
     let fileManager = FileManager.default
     let tabPrefix = "tab-"
     let tabListIDsFileName = "tab-list-ids.json"
+    let selectedTabFileName = "selected-tab.json"
 
     func saveTabSession(tabID: UUID, sessionData: Data) async {
         guard let directory = tabDirectory() else { return }
@@ -58,6 +59,30 @@ actor TabSessionStore: TabBarStore {
         guard let data = try? JSONEncoder().encode(list) else { return }
 
         try? data.write(to: path, options: .atomicWrite)
+    }
+
+    func getSelectedTabID() async -> String? {
+        guard let directory = tabDirectory() else { return nil }
+        let path = directory.appendingPathComponent(selectedTabFileName)
+
+        guard let data = try? Data(contentsOf: path),
+              let tabID = try? JSONDecoder().decode(String.self, from: data) else {
+            return nil
+        }
+
+        return tabID
+    }
+
+    func saveSelectedTabID(_ tabID: String?) async {
+        guard let directory = tabDirectory() else { return }
+        let path = directory.appendingPathComponent(selectedTabFileName)
+
+        if let tabID = tabID {
+            guard let data = try? JSONEncoder().encode(tabID) else { return }
+            try? data.write(to: path, options: .atomicWrite)
+        } else {
+            try? fileManager.removeItem(at: path)
+        }
     }
 
     private func tabDirectory() -> URL? {
