@@ -27,11 +27,11 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
 
     let windowViewModel: WindowViewModel
 
-    let tabBarStore: T
+    let store: T
 
-    init(windowViewModel: WindowViewModel, tabBarStore: T) {
+    init(windowViewModel: WindowViewModel, store: T) {
         self.windowViewModel = windowViewModel
-        self.tabBarStore = tabBarStore
+        self.store = store
 
         let webKitWrapper = WebKitEngineWrapper()
         self.selectedTab = TabComposer(
@@ -47,37 +47,12 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
 
     func start() {
         Task {
-            let tabListIDs = await tabBarStore.getTabListIDs()
+            let tabListIDs = await store.getTabListIDs()
             if tabListIDs.isEmpty {
                 createNewTab()
             } else {
-                fetchTabs(orderedIDs: tabListIDs)
+                await fetchTabs(orderedIDs: tabListIDs)
             }
-        }
-    }
-
-    func fetchTabs(orderedIDs: [String]) {
-        Task {
-            guard let tabSessions = await tabBarStore.getTabSessions() else { return }
-
-            for tabID in orderedIDs {
-                let webKitWrapper = WebKitEngineWrapper()
-
-                if let sessionData = tabSessions[tabID] {
-                    webKitWrapper.sessionData = sessionData
-                }
-
-                let composer = TabComposer(
-                    tabID: UUID(uuidString: tabID),
-                    userActionDelegate: self,
-                    webKitWrapper: webKitWrapper,
-                    windowViewModel: windowViewModel
-                )
-
-                tabs.append(composer)
-            }
-
-            selectLastOpenedTab()
         }
     }
 
@@ -95,19 +70,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         saveLastSelectedTab(selectedTab.id.uuidString)
 
         if  let sessionData = composer.webKitWrapper.sessionData, composer.tabViewModel.showWebView == true {
-            Task {
-                await tabBarStore.saveTabSession(tabID: composer.id, sessionData: sessionData)
-            }
-        }
-    }
-
-    func saveTabSessionData(tabID: UUID) {
-        let tab = tabs.first(where: { $0.id == tabID })
-
-        if let tab, let sessionData = tab.webKitWrapper.sessionData {
-            Task {
-                await tabBarStore.saveTabSession(tabID: tab.id, sessionData: sessionData)
-            }
+            saveSession(tabID: composer.id, data: sessionData)
         }
     }
 
@@ -116,9 +79,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         saveLastSelectedTab(selectedTab.id.uuidString)
 
         if let sessionData = selectedTab.webKitWrapper.sessionData {
-            Task {
-                await tabBarStore.saveTabSession(tabID: selectedTab.id, sessionData: sessionData)
-            }
+            saveSession(tabID: selectedTab.id, data: sessionData)
         }
     }
 
@@ -136,10 +97,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         saveLastSelectedTab(selectedTab.id.uuidString)
         tabs.remove(at: index)
         saveTabListOrder()
-
-        Task {
-            await tabBarStore.deleteTabSession(tabID: tabID)
-        }
+        deleteSession(tabID: tabID)
     }
 
     func closeAllTabs() {
@@ -147,17 +105,62 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
         createNewTab()
     }
 
+    // MARK: Private
+
+    private func fetchTabs(orderedIDs: [String]) async {
+        guard let tabSessions = await store.getTabSessions() else { return }
+
+        for tabID in orderedIDs {
+            let webKitWrapper = WebKitEngineWrapper()
+
+            if let sessionData = tabSessions[tabID] {
+                webKitWrapper.sessionData = sessionData
+            }
+
+            let composer = TabComposer(
+                tabID: UUID(uuidString: tabID),
+                userActionDelegate: self,
+                webKitWrapper: webKitWrapper,
+                windowViewModel: windowViewModel
+            )
+
+            tabs.append(composer)
+        }
+
+        selectLastOpenedTab()
+    }
+
+    private func saveTabSessionData(tabID: UUID) {
+        let tab = tabs.first(where: { $0.id == tabID })
+
+        if let tab, let sessionData = tab.webKitWrapper.sessionData {
+            saveSession(tabID: tab.id, data: sessionData)
+        }
+    }
+
+    private func saveSession(tabID: UUID, data: Data) {
+        Task {
+            await store.saveTabSession(tabID: tabID, sessionData: data)
+        }
+    }
+
+    private func deleteSession(tabID: UUID) {
+        Task {
+            await store.deleteTabSession(tabID: tabID)
+        }
+    }
+
     private func saveTabListOrder() {
         let tabListIDs = tabs.map { $0.id.uuidString }
 
         Task {
-            await tabBarStore.saveTabListIDs(tabListIDs)
+            await store.saveTabListIDs(tabListIDs)
         }
     }
 
     private func selectLastOpenedTab() {
         Task {
-            if let lastIDString = await tabBarStore.getSelectedTabID(),
+            if let lastIDString = await store.getSelectedTabID(),
                let lastID = UUID(uuidString: lastIDString),
                let foundTab = tabs.first(where: { $0.id == lastID }) {
                 selectedTab = foundTab
@@ -167,7 +170,7 @@ final class TabBarManager<T: TabBarStore>: ObservableObject {
 
     private func saveLastSelectedTab(_ id: String) {
         Task {
-            await tabBarStore.saveSelectedTabID(id)
+            await store.saveSelectedTabID(id)
         }
     }
 }

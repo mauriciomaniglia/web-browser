@@ -43,7 +43,7 @@ final class WindowComposer {
         )
 
         self.tabSessionStore = TabSessionStore()
-        self.tabBarManager = TabBarManager(windowViewModel: windowViewModel, tabBarStore: tabSessionStore)
+        self.tabBarManager = TabBarManager(windowViewModel: windowViewModel, store: tabSessionStore)
     }
 
     func createNewWindow() -> WindowView {        
